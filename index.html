@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrightMind - Quality Education</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .main-container {
+            background-color: #f0f4f8;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .btn {
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: scale(1.05);
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .hidden {
+            display: none;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 90%;
+            width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        /* Flashcard animation */
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        .flashcard-front {
+            background-color: #6366f1;
+            color: white;
+        }
+        .flashcard-back {
+            background-color: #a78bfa;
+            color: white;
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="main-container">
+
+    <div id="app" class="max-w-7xl mx-auto p-4 md:p-8">
+
+        <!-- Main Navigation / Home Page -->
+        <div id="home-page">
+            <header class="text-center mb-12">
+                <h1 class="text-5xl font-extrabold text-gray-800">BrightMind</h1>
+                <p class="mt-4 text-lg text-gray-600">Empowering students with access to quality education.</p>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <button onclick="showPage('class-selection-page')" class="card text-left p-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Select Your Class</h2>
+                    <p class="mt-2 text-gray-600">Choose your grade to start learning.</p>
+                </button>
+                <button onclick="showPage('learning-toolkit-page')" class="card text-left p-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Learning Tool Kit</h2>
+                    <p class="mt-2 text-gray-600">Interactive tools to help you learn.</p>
+                </button>
+                <button onclick="showPage('mentorship-page')" class="card text-left p-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Mentorship Sessions</h2>
+                    <p class="mt-2 text-gray-600">Connect with mentors for guidance.</p>
+                </button>
+                <button onclick="showPage('digital-literacy-page')" class="card text-left p-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Digital Literacy</h2>
+                    <p class="mt-2 text-gray-600">Learn essential digital skills for today's world.</p>
+                </button>
+                <button onclick="showPage('health-hygiene-page')" class="card text-left p-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Health and Hygiene</h2>
+                    <p class="mt-2 text-gray-600">Stay healthy, stay safe. Learn about hygiene.</p>
+                </button>
+                 <button onclick="showPage('class-selection-page-for-test')" class="card text-left p-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Test Your Knowledge</h2>
+                    <p class="mt-2 text-gray-600">Take a test to check your understanding.</p>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Back Button -->
+        <button onclick="showPage('home-page')" class="btn btn-secondary mt-8 hidden back-button">
+            &larr; Back to Home
+        </button>
+
+        <!-- Class Selection Page -->
+        <div id="class-selection-page" class="hidden text-center">
+            <h2 class="text-4xl font-bold mb-8">Select Your Class to Start Learning</h2>
+            <div id="class-buttons-container" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <!-- Class buttons for learning -->
+            </div>
+        </div>
+
+        <!-- Class Selection for Test Page -->
+        <div id="class-selection-page-for-test" class="hidden text-center">
+            <h2 class="text-4xl font-bold mb-8">Select Your Class for the Test</h2>
+            <div id="class-buttons-container-for-test" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                 <!-- Class buttons for testing -->
+            </div>
+        </div>
+
+        <!-- Subjects Page -->
+        <div id="subjects-page" class="hidden text-center">
+            <h2 class="text-4xl font-bold mb-2">Class <span id="selected-class"></span> Subjects</h2>
+            <p class="text-gray-600 mb-8">Select a subject to start learning.</p>
+            <div id="subject-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                 <!-- Subjects will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Learning Toolkit Page -->
+        <div id="learning-toolkit-page" class="hidden">
+            <h2 class="text-4xl font-bold text-center mb-8">Learning Toolkit</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <button onclick="showModal('flashcards-modal')" class="card p-6 text-center">
+                    <h3 class="text-xl font-bold">Flashcards</h3>
+                </button>
+                <button onclick="showModal('maths-kit-modal')" class="card p-6 text-center">
+                    <h3 class="text-xl font-bold">Maths Kit</h3>
+                </button>
+                <button onclick="showModal('science-kit-modal')" class="card p-6 text-center">
+                    <h3 class="text-xl font-bold">Science Kit</h3>
+                </button>
+                <button onclick="showModal('quiz-modal')" class="card p-6 text-center">
+                    <h3 class="text-xl font-bold">Quizzes</h3>
+                </button>
+                <button onclick="showModal('worksheets-modal')" class="card p-6 text-center">
+                    <h3 class="text-xl font-bold">Practice Worksheets</h3>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mentorship Sessions Page -->
+        <div id="mentorship-page" class="hidden">
+            <h2 class="text-4xl font-bold text-center mb-8">Mentorship Sessions</h2>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold mb-4">One-on-One Sessions</h3>
+                    <p class="mb-4 text-gray-600">Schedule a personalized session with a mentor.</p>
+                    <input type="date" class="w-full p-2 border rounded-md mb-4">
+                    <button onclick="alert('Your request for a one-on-one session has been submitted!')" class="btn btn-primary w-full">Schedule Now</button>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold mb-4">Group Discussions</h3>
+                    <p class="mb-4 text-gray-600">Join group discussions on various topics.</p>
+                    <select class="w-full p-2 border rounded-md mb-4">
+                        <option>Science & Technology</option>
+                        <option>Career Guidance</option>
+                        <option>Exam Preparation</option>
+                    </select>
+                    <button onclick="alert('You have applied for the group discussion!')" class="btn btn-primary w-full">Apply to Join</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Digital Literacy Page -->
+        <div id="digital-literacy-page" class="hidden">
+             <h2 class="text-4xl font-bold text-center mb-8">Digital Literacy Session</h2>
+             <div class="space-y-8">
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold mb-4">Learn to Use AI</h3>
+                    <p class="mb-4 text-gray-600">Watch this video to understand the basics of Artificial Intelligence.</p>
+                    <div class="aspect-w-16 aspect-h-9 bg-gray-200 rounded-lg">
+                         <iframe class="w-full h-full" src="https://www.youtube.com/embed/ad79nYk2keg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold mb-4">Learn to Use a Smartphone</h3>
+                     <p class="mb-4 text-gray-600">This tutorial will guide you through the essentials of using a smartphone.</p>
+                    <div class="aspect-w-16 aspect-h-9 bg-gray-200 rounded-lg">
+                         <iframe class="w-full h-full" src="https://www.youtube.com/embed/Oa4h_i2_U2c" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+             </div>
+        </div>
+
+        <!-- Health and Hygiene Page -->
+        <div id="health-hygiene-page" class="hidden">
+            <h2 class="text-4xl font-bold text-center mb-8">Health and Hygiene</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold mb-2">Awareness & Safe Drinking</h3>
+                    <p class="text-gray-600">Proper hygiene is crucial for good health. Always wash your hands with soap and water before eating and after using the toilet. It's also vital to drink clean and safe water. Boiling water for at least one minute is an effective way to kill most germs. </p>
+                </div>
+                 <button onclick="showModal('health-quiz-modal')" class="card p-6 text-center">
+                    <h3 class="text-xl font-bold">Take a Quiz</h3>
+                </button>
+                <div class="card p-6 col-span-1 md:col-span-2 lg:col-span-2">
+                     <h3 class="text-xl font-bold mb-2">Awareness Campaigns</h3>
+                     <div class="flex justify-center">
+                        <img src="https://placehold.co/600x400/e2e8f0/475569?text=Wash+Your+Hands+Poster" alt="Awareness Campaign Poster" class="rounded-lg shadow-md">
+                     </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-container"></div>
+    
+    <script>
+        const pages = ['home-page', 'class-selection-page', 'class-selection-page-for-test', 'subjects-page', 'learning-toolkit-page', 'mentorship-page', 'digital-literacy-page', 'health-hygiene-page'];
+        let currentClass = 0;
+        let currentFlashcardIndex = 0;
+
+        const subjectsByClass = {
+            default: ['English', 'Hindi', 'Science', 'History', 'Maths']
+        };
+
+        const subjectContent = {
+            'English': {
+                videos: [
+                    { title: 'Nouns', url: 'https://www.youtube.com/embed/a-y18s-DQbA' },
+                    { title: 'Verbs', url: 'https://www.youtube.com/embed/Kdv2_BE2I-c' }
+                ]
+            },
+            'Hindi': {
+                videos: [
+                    { title: 'Varnmala', url: 'https://www.youtube.com/embed/hIAi2Qz0t_U' },
+                    { title: 'Matras', url: 'https://www.youtube.com/embed/9fz9m0g-V2M' }
+                ]
+            },
+            'Science': {
+                videos: [
+                    { title: 'The Solar System', url: 'https://www.youtube.com/embed/Qd6nLM2QlWw' },
+                    { title: 'Photosynthesis', url: 'https://www.youtube.com/embed/D1Ymc31_umk' }
+                ]
+            },
+            'History': {
+                videos: [
+                    { title: 'Indus Valley Civilization', url: 'https://www.youtube.com/embed/rlONwxT9Nlc' },
+                    { title: 'The Mughal Empire', url: 'https://www.youtube.com/embed/MIg0_s7n_jA' }
+                ]
+            },
+            'Maths': {
+                 videos: [
+                    { title: 'Addition & Subtraction', url: 'https://www.youtube.com/embed/NGiS_hupc4A' },
+                    { title: 'Multiplication & Division', url: 'https://www.youtube.com/embed/mvz2miw3T7Q' }
+                ]
+            }
+        };
+
+        const testsByClass = {
+            1: [
+                { q: "Which number comes after 5?", o: ["4", "6", "7"], a: "6" },
+                { q: "How many apples are in the picture? ", o: ["2", "3", "4"], a: "3" },
+                { q: "What is the color of the sun?", o: ["Blue", "Green", "Yellow"], a: "Yellow" },
+                { q: "Which animal says 'Meow'?", o: ["Dog", "Cat", "Cow"], a: "Cat" },
+                { q: "What is 2 + 3?", o: ["4", "5", "6"], a: "5" }
+            ],
+            6: [
+                { q: "What is the formula for the area of a rectangle?", o: ["length x width", "2 * (length + width)", "side x side"], a: "length x width" },
+                { q: "Which gas do plants absorb from the atmosphere?", o: ["Oxygen", "Carbon Dioxide", "Nitrogen"], a: "Carbon Dioxide" },
+                { q: "Who was the first Prime Minister of India?", o: ["Mahatma Gandhi", "Jawaharlal Nehru", "Sardar Patel"], a: "Jawaharlal Nehru" },
+                { q: "What is a synonym for 'happy'?", o: ["Sad", "Joyful", "Angry"], a: "Joyful" },
+                { q: "Solve for x: x + 5 = 12", o: ["5", "6", "7"], a: "7" }
+            ],
+            default: [
+                { q: "What is the capital of India?", o: ["Mumbai", "New Delhi", "Kolkata"], a: "New Delhi" },
+                { q: "Which planet is known as the Red Planet?", o: ["Earth", "Mars", "Jupiter"], a: "Mars" },
+                { q: "What is 2 + 2 * 2?", o: ["8", "6", "4"], a: "6" },
+                { q: "Who wrote the national anthem of India?", o: ["Bankim Chandra Chatterjee", "Rabindranath Tagore", "Sarojini Naidu"], a: "Rabindranath Tagore" },
+                { q: "Which is the largest mammal?", o: ["Elephant", "Blue Whale", "Giraffe"], a: "Blue Whale" }
+            ]
+        };
+
+        function showPage(pageId) {
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            const backButton = document.querySelector('.back-button');
+            if (pageId === 'home-page') {
+                backButton.classList.add('hidden');
+            } else {
+                backButton.classList.remove('hidden');
+            }
+        }
+
+        function selectClassForLearning(classNum) {
+            currentClass = classNum;
+            document.getElementById('selected-class').innerText = classNum;
+            const subjectList = document.getElementById('subject-list');
+            const subjects = subjectsByClass.default;
+            subjectList.innerHTML = subjects.map(subject => {
+                return <button onclick="showModal('subject-modal', '${subject}')" class="card p-6 text-center"><h3 class="text-xl font-bold">${subject}</h3></button>;
+            }).join('');
+            showPage('subjects-page');
+        }
+
+        function selectClassForTest(classNum) {
+            currentClass = classNum;
+            showModal('test-modal');
+        }
+
+
+        function showModal(modalType, data) {
+            const modalContainer = document.getElementById('modal-container');
+            let modalContent = '';
+
+            switch (modalType) {
+                case 'test-modal':
+                    const questions = testsByClass[currentClass] || testsByClass.default;
+                    modalContent = createQuizModal(Class ${currentClass} Knowledge Test, questions);
+                    break;
+                case 'subject-modal':
+                    modalContent = createSubjectModal(data);
+                    break;
+                case 'flashcards-modal':
+                    currentFlashcardIndex = 0;
+                    modalContent = createFlashcardsModal();
+                    break;
+                case 'maths-kit-modal':
+                    modalContent = createMathsKitModal();
+                    break;
+                case 'science-kit-modal':
+                    modalContent = createScienceKitModal();
+                    break;
+                case 'quiz-modal':
+                     modalContent = createQuizModal('Learning Toolkit Quiz', [
+                        { q: "What is H2O?", o: ["Salt", "Water", "Air"], a: "Water" },
+                        { q: "How many sides does a triangle have?", o: ["3", "4", "5"], a: "3" },
+                        { q: "What is the boiling point of water?", o: ["50°C", "100°C", "150°C"], a: "100°C" }
+                    ]);
+                    break;
+                case 'worksheets-modal':
+                    modalContent = createWorksheetsModal();
+                    break;
+                case 'health-quiz-modal':
+                    modalContent = createQuizModal('Health & Hygiene Quiz', [
+                         { q: "How often should you wash your hands?", o: ["Once a day", "After using toilet & before eating", "Never"], a: "After using toilet & before eating" },
+                         { q: "What is a healthy food?", o: ["Apple", "Chips", "Soda"], a: "Apple" },
+                         { q: "How many glasses of water should you drink a day?", o: ["1-2", "4-5", "8-10"], a: "8-10" },
+                         { q: "What should you do when you cough or sneeze?", o: ["Cover mouth with hand", "Use a tissue or elbow", "Nothing"], a: "Use a tissue or elbow" },
+                         { q: "How many hours of sleep does a child need?", o: ["4-5 hours", "6-7 hours", "9-11 hours"], a: "9-11 hours" }
+                    ]);
+                    break;
+            }
+            modalContainer.innerHTML = modalContent;
+        }
+        
+        function closeModal() {
+            document.getElementById('modal-container').innerHTML = '';
+        }
+
+        function createSubjectModal(subjectName) {
+            const content = subjectContent[subjectName];
+            if (!content) return '';
+
+            const videosHtml = content.videos.map(video => `
+                <div class="mb-4">
+                    <h4 class="font-bold text-lg mb-2">${video.title}</h4>
+                    <div class="aspect-w-16 aspect-h-9 bg-gray-200 rounded-lg">
+                        <iframe class="w-full h-full" src="${video.url}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3 class="text-2xl font-bold mb-4">${subjectName} Videos</h3>
+                        ${videosHtml}
+                        <button onclick="closeModal()" class="btn btn-secondary mt-4 w-full">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createQuizModal(title, questions) {
+            let questionsHtml = questions.map((q, i) => {
+                let optionsHtml = q.o.map(opt => {
+                    return '<label class="block"><input type="radio" name="q' + i + '" value="' + opt + '"> ' + opt + '</label>';
+                }).join('');
+                return '<div class="mb-4"><p class="font-semibold">' + (i + 1) + '. ' + q.q + '</p>' + optionsHtml + '</div>';
+            }).join('');
+
+            return `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div class="modal-content w-full md:w-1/2" onclick="event.stopPropagation()">
+                        <h3 class="text-2xl font-bold mb-4">${title}</h3>
+                        <div id="quiz-questions">${questionsHtml}</div>
+                        <p id="quiz-result" class="font-bold mt-4"></p>
+                        <button onclick="submitQuiz(${JSON.stringify(questions).replace(/"/g, '&quot;')})" class="btn btn-primary mt-4">Submit</button>
+                        <button onclick="closeModal()" class="btn btn-secondary mt-4 ml-2">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function submitQuiz(questions) {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const selected = document.querySelector('input[name="q' + i + '"]:checked');
+                if (selected && selected.value === q.a) {
+                    score++;
+                }
+            });
+            document.getElementById('quiz-result').innerText = 'Your score: ' + score + ' / ' + questions.length;
+        }
+
+        const flashcards = [
+            { q: 'What is the capital of France?', a: 'Paris' },
+            { q: 'What is 5 x 5?', a: '25' },
+            { q: 'What planet is known as the Red Planet?', a: 'Mars' }
+        ];
+
+        function createFlashcardsModal() {
+             return `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div id="flashcard-modal-content" class="modal-content w-80 h-64" onclick="event.stopPropagation()">
+                         <h3 class="text-2xl font-bold mb-4 text-center">Flashcards</h3>
+                        <div id="flashcard-container" class="flashcard h-32 cursor-pointer" onclick="this.classList.toggle('flipped')">
+                            <!-- Flashcard content will be injected here -->
+                        </div>
+                        <div class="flex justify-between mt-4">
+                            <button onclick="navigateFlashcard(-1)" class="btn btn-secondary">&lt; Prev</button>
+                            <button onclick="navigateFlashcard(1)" class="btn btn-secondary">Next &gt;</button>
+                        </div>
+                        <button onclick="closeModal()" class="btn btn-secondary mt-4 w-full">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFlashcard() {
+            const card = flashcards[currentFlashcardIndex];
+            const container = document.getElementById('flashcard-container');
+            if(container) {
+                container.classList.remove('flipped');
+                container.innerHTML = `
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <p class="text-xl">${card.q}</p>
+                        </div>
+                        <div class="flashcard-back">
+                            <p class="text-xl">${card.a}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function navigateFlashcard(direction) {
+            currentFlashcardIndex += direction;
+            if (currentFlashcardIndex < 0) {
+                currentFlashcardIndex = flashcards.length - 1;
+            } else if (currentFlashcardIndex >= flashcards.length) {
+                currentFlashcardIndex = 0;
+            }
+            renderFlashcard();
+        }
+        
+        function createMathsKitModal() {
+            return `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3 class="text-2xl font-bold mb-4">Maths Kit</h3>
+                        <!-- Calculator -->
+                        <div class="mb-4 p-4 border rounded-lg">
+                            <h4 class="font-semibold mb-2">Calculator</h4>
+                            <div class="flex items-center space-x-2">
+                                <input id="math-num1" type="number" class="p-2 border rounded w-1/3" placeholder="Num 1">
+                                <select id="math-op" class="p-2 border rounded">
+                                    <option value="+">+</option> <option value="-">-</option> <option value=""></option> <option value="/">/</option>
+                                </select>
+                                <input id="math-num2" type="number" class="p-2 border rounded w-1/3" placeholder="Num 2">
+                                <button onclick="calculateMath()" class="btn btn-primary">=</button>
+                                <p id="math-result" class="font-bold text-lg"></p>
+                            </div>
+                        </div>
+                        <!-- Percentage Calculator -->
+                        <div class="mb-4 p-4 border rounded-lg">
+                            <h4 class="font-semibold mb-2">Percentage Calculator</h4>
+                            <div class="flex items-center space-x-2">
+                                <input id="perc-val" type="number" class="p-2 border rounded w-1/4" placeholder="e.g., 10">
+                                <span class="font-semibold">% of</span>
+                                <input id="perc-total" type="number" class="p-2 border rounded w-1/4" placeholder="e.g., 50">
+                                <button onclick="calculatePercentage()" class="btn btn-primary">=</button>
+                                <p id="perc-result" class="font-bold text-lg"></p>
+                            </div>
+                        </div>
+                        <!-- Area Calculator -->
+                        <div class="p-4 border rounded-lg">
+                             <h4 class="font-semibold mb-2">Area of a Rectangle</h4>
+                             <div class="flex items-center space-x-2">
+                                <input id="rect-l" type="number" class="p-2 border rounded w-1/4" placeholder="Length">
+                                 <span class="font-semibold">x</span>
+                                <input id="rect-w" type="number" class="p-2 border rounded w-1/4" placeholder="Width">
+                                <button onclick="calculateArea()" class="btn btn-primary">=</button>
+                                <p id="area-result" class="font-bold text-lg"></p>
+                            </div>
+                        </div>
+                        <button onclick="closeModal()" class="btn btn-secondary mt-4 w-full">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calculateMath() {
+            const num1 = parseFloat(document.getElementById('math-num1').value);
+            const num2 = parseFloat(document.getElementById('math-num2').value);
+            const op = document.getElementById('math-op').value;
+            let result;
+            if (isNaN(num1) || isNaN(num2)) { result = 'N/A'; }
+            else {
+                switch(op) {
+                    case '+': result = num1 + num2; break;
+                    case '-': result = num1 - num2; break;
+                    case '*': result = num1 * num2; break;
+                    case '/': result = num2 !== 0 ? (num1 / num2).toFixed(2) : 'Error'; break;
+                }
+            }
+            document.getElementById('math-result').innerText = result;
+        }
+        function calculatePercentage() {
+            const val = parseFloat(document.getElementById('perc-val').value);
+            const total = parseFloat(document.getElementById('perc-total').value);
+            let result = (isNaN(val) || isNaN(total)) ? 'N/A' : (total * (val / 100)).toFixed(2);
+            document.getElementById('perc-result').innerText = result;
+        }
+        function calculateArea() {
+             const l = parseFloat(document.getElementById('rect-l').value);
+             const w = parseFloat(document.getElementById('rect-w').value);
+             let result = (isNaN(l) || isNaN(w)) ? 'N/A' : (l * w).toFixed(2);
+             document.getElementById('area-result').innerText = result;
+        }
+        
+        function createScienceKitModal() {
+             return `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3 class="text-2xl font-bold mb-4">Science Kit</h3>
+                        <!-- Water Cycle -->
+                        <div class="mb-4 p-4 border rounded-lg">
+                            <h4 class="font-semibold mb-2">The Water Cycle</h4>
+                            <img src="https://placehold.co/600x300/e2e8f0/475569?text=Diagram+of+Water+Cycle" alt="Water Cycle Diagram" class="rounded-lg">
+                            <p class="mt-2 text-sm text-gray-600">Evaporation, Condensation, Precipitation, Collection.</p>
+                        </div>
+                        <!-- Solar System -->
+                         <div class="mb-4 p-4 border rounded-lg">
+                            <h4 class="font-semibold mb-2">The Solar System</h4>
+                            <img src="https://placehold.co/600x300/e2e8f0/475569?text=Planets+of+the+Solar+System" alt="Solar System Diagram" class="rounded-lg">
+                             <p class="mt-2 text-sm text-gray-600">Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.</p>
+                        </div>
+                        <!-- pH Scale -->
+                         <div class="p-4 border rounded-lg">
+                            <h4 class="font-semibold mb-2">The pH Scale</h4>
+                            <img src="https://placehold.co/600x150/e2e8f0/475569?text=Acidic+<--+7+(Neutral)+-->+Alkaline" alt="pH Scale" class="rounded-lg">
+                             <p class="mt-2 text-sm text-gray-600">The pH scale measures how acidic or basic a substance is.</p>
+                        </div>
+                        <button onclick="closeModal()" class="btn btn-secondary mt-4 w-full">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createWorksheetsModal() {
+            return `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <h3 class="text-2xl font-bold mb-4">Practice Worksheets</h3>
+                        <ul class="list-disc list-inside">
+                           <li><a href="#" class="text-blue-600 hover:underline">Maths Worksheet - Addition</a></li>
+                           <li><a href="#" class="text-blue-600 hover:underline">Science Worksheet - Plants</a></li>
+                           <li><a href="#" class="text-blue-600 hover:underline">English Worksheet - Nouns</a></li>
+                        </ul>
+                        <button onclick="closeModal()" class="btn btn-secondary mt-4">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateClassButtons() {
+            const learningContainer = document.getElementById('class-buttons-container');
+            const testContainer = document.getElementById('class-buttons-container-for-test');
+            if (learningContainer && testContainer) {
+                let learningButtonsHtml = '';
+                let testButtonsHtml = '';
+                for (let i = 1; i <= 10; i++) {
+                    learningButtonsHtml += '<button onclick="selectClassForLearning(' + i + ')" class="card p-6 text-xl font-bold">' + i + '</button>';
+                    testButtonsHtml += '<button onclick="selectClassForTest(' + i + ')" class="card p-6 text-xl font-bold">' + i + '</button>';
+                }
+                learningContainer.innerHTML = learningButtonsHtml;
+                testContainer.innerHTML = testButtonsHtml;
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            generateClassButtons();
+            // This is a delegation pattern to handle clicks inside the modal container
+            document.getElementById('modal-container').addEventListener('click', (e) => {
+                if (e.target.matches('#flashcard-container') || e.target.closest('#flashcard-container')) {
+                    e.currentTarget.querySelector('.flashcard').classList.toggle('flipped');
+                }
+            });
+        });
+
+        // Special listener for when flashcard modal is created
+        document.addEventListener('DOMNodeInserted', event => {
+            if (event.target.id === 'modal-container' && event.target.querySelector('#flashcard-modal-content')) {
+                renderFlashcard();
+            }
+        });
+
+
+    </script>
+</body>
+</html>
